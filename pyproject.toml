@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-plugin-pack"
+version = "2.1.0"
+description = "SMART Plugin Pack - AI Agent lam viec nhanh, chinh xac, khong lap lai. 1 lenh cai, tu nhan vao moi AI CLI va Desktop App."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "SMART"}]
+dependencies = []
+keywords = ["ai-agent", "mcp", "llm", "rag", "plugin"]
+
+[project.scripts]
+smart = "smart_plugin.cli:main"
+smart-mcp = "smart_plugin.mcp_server:run_stdio"
+
+[tool.setuptools.packages.find]
+where = ["src"]

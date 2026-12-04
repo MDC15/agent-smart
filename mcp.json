@@ -1,0 +1,1 @@
+{"mcpServers":{"smart":{"args":["-m","smart_plugin.mcp_server"],"command":"python3","env":{}}}}
