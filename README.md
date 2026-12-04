@@ -175,7 +175,7 @@ automatically.
 
 | Event | What happens |
 | --- | --- |
-| Push to `main` or any pull request | Tests Python 3.9 and 3.12 on Ubuntu, macOS and Windows; runs unit and self-tests; validates shell/PowerShell scripts; builds the C/AVX2 library and runs a native smoke test |
+| Push to `main` or any pull request | Tests the minimum Python (3.9) on Ubuntu 22.04 and Python 3.12 on Ubuntu, macOS and Windows; runs unit and self-tests; validates shell/PowerShell scripts; builds the C/AVX2 library and runs a native smoke test |
 | Push a `v*` tag | Builds `sdist` and `wheel` and creates a GitHub Release |
 
 Publish a release:
