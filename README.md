@@ -20,16 +20,28 @@ in the AI coding tools you already use.
 
 ## Requirements
 
-- Python 3.9 or newer
+- Python 3.9 or newer, including the `venv` module
 - PowerShell on Windows
 - Optional: `gcc`, `nasm` and an x86-64 CPU with AVX2 for the native library
 
 ## Installation
 
+The one-command installers create a private virtual environment, so they work
+on PEP 668 "externally managed" Pythons (Homebrew, Debian, Ubuntu, ...) without
+changing the system interpreter.
+
 ### macOS / Linux
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/install.sh | bash
+```
+
+This installs the package into `~/.local/share/smart-plugin-pack/venv` and
+creates the `smart` and `smart-mcp` wrappers in `~/.local/bin`. If that folder
+is not on your `PATH`, add it and reopen your shell:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
 ### Windows (PowerShell)
@@ -38,9 +50,18 @@ curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/inst
 irm https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/install.ps1 | iex
 ```
 
-### With pip
+Windows uses `%LOCALAPPDATA%\smart-plugin-pack\venv` and writes `smart.cmd` /
+`smart-mcp.cmd` to `%USERPROFILE%\.local\bin`. Add that folder to your user
+`PATH` if it is missing.
+
+### With an existing Python environment
+
+If you already manage a virtual environment, install the package into it
+instead:
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install git+https://github.com/MDC15/agent-smart.git
 smart install
 ```
@@ -62,6 +83,15 @@ repository with `SMART_REPO`:
 SMART_REPO=your-user/your-repo curl -fsSL \
   https://raw.githubusercontent.com/your-user/your-repo/main/scripts/install.sh | bash
 ```
+
+### Installer environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SMART_REPO` | `MDC15/agent-smart` | GitHub repository to install from |
+| `SMART_HOME` | `~/.local/share/smart-plugin-pack` | Virtual environment and data directory |
+| `SMART_BIN_DIR` | `~/.local/bin` | Where `smart` and `smart-mcp` wrappers are written |
+| `SMART_PACKAGE_SPEC` | unset | Custom pip requirement (local path, wheel, URL) for offline or CI installs |
 
 ## Supported clients
 
@@ -136,7 +166,7 @@ smart --version   Print the installed version
 # Remove the smart entry and keep every other server/config
 curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/uninstall.sh | bash
 
-# Also uninstall the Python package
+# Also remove the package, virtual environment and wrappers
 curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/uninstall.sh | bash -s -- --purge
 ```
 
@@ -175,7 +205,7 @@ automatically.
 
 | Event | What happens |
 | --- | --- |
-| Push to `main` or any pull request | Tests the minimum Python (3.9) on Ubuntu 22.04 and Python 3.12 on Ubuntu, macOS and Windows; runs unit and self-tests; validates shell/PowerShell scripts; builds the C/AVX2 library and runs a native smoke test |
+| Push to `main` or any pull request | Tests the minimum Python (3.9) on Ubuntu 22.04 and Python 3.12 on Ubuntu, macOS and Windows; runs unit and self-tests; runs an install/uninstall smoke test; validates shell/PowerShell scripts; builds the C/AVX2 library and runs a native smoke test |
 | Push a `v*` tag | Builds `sdist` and `wheel` and creates a GitHub Release |
 
 Publish a release:

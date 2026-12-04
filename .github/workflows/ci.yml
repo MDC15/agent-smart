@@ -81,6 +81,36 @@ jobs:
             }
           }
 
+  installer:
+    name: Installer smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Build sdist
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --sdist
+
+      - name: Test install and purge scripts
+        run: |
+          WORK="$(mktemp -d)"
+          export HOME="$WORK"
+          export SMART_BIN_DIR="$WORK/.local/bin"
+          export SMART_PACKAGE_SPEC="$(ls "$GITHUB_WORKSPACE"/dist/*.tar.gz)"
+          cd "$WORK"
+          bash "$GITHUB_WORKSPACE/scripts/install.sh"
+          "$SMART_BIN_DIR/smart" --version
+          "$SMART_BIN_DIR/smart" test >/dev/null
+          bash "$GITHUB_WORKSPACE/scripts/uninstall.sh" --purge
+          test ! -d "$WORK/.local/share/smart-plugin-pack/venv"
+          test ! -e "$SMART_BIN_DIR/smart"
+
   native:
     name: Build native C + ASM
     runs-on: ubuntu-latest
@@ -115,7 +145,7 @@ jobs:
   release:
     name: Publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, native]
+    needs: [test, installer, native]
     runs-on: ubuntu-latest
     permissions:
       contents: write
