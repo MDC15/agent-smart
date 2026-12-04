@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,10 +8,30 @@ version = "2.1.0"
 description = "SMART Plugin Pack - AI Agent lam viec nhanh, chinh xac, khong lap lai. 1 lenh cai, tu nhan vao moi AI CLI va Desktop App."
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "MIT"}
-authors = [{name = "SMART"}]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "SMART" }]
 dependencies = []
 keywords = ["ai-agent", "mcp", "llm", "rag", "plugin"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/MDC15/agent-smart"
+Repository = "https://github.com/MDC15/agent-smart"
+Issues = "https://github.com/MDC15/agent-smart/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "build>=1"]
 
 [project.scripts]
 smart = "smart_plugin.cli:main"
@@ -19,3 +39,7 @@ smart-mcp = "smart_plugin.mcp_server:run_stdio"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,74 +1,203 @@
-# SMART Plugin Pack — 1 lệnh cài, dùng được ở mọi AI Agent
+# SMART Plugin Pack
 
-> **Mục tiêu:** AI làm việc nhanh + chính xác + không lặp lại. Cài 1 lần, tự nhận vào mọi AI Coding CLI và Desktop App, không cấu hình tay.
+[![CI/CD](https://github.com/MDC15/agent-smart/actions/workflows/ci.yml/badge.svg)](https://github.com/MDC15/agent-smart/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## Cài đặt — 1 lệnh
+A dependency-free toolkit that makes AI agents faster, more accurate and less
+repetitive. Install once and the `smart` MCP server is registered automatically
+in the AI coding tools you already use.
 
-**macOS / Linux:**
+## Features
+
+- **Five focused plugins** for prompt guarding, caching, chunking, vector
+  search and token estimation.
+- **One-command installation** on macOS, Linux and Windows.
+- **Automatic MCP registration** for popular CLI and desktop clients.
+- **Safe configuration changes** — only the `smart` entry is added or removed.
+- **Zero runtime dependencies**; optional native C/AVX2 acceleration included.
+- **CI/CD included** for testing, native builds and tagged releases.
+
+## Requirements
+
+- Python 3.9 or newer
+- PowerShell on Windows
+- Optional: `gcc`, `nasm` and an x86-64 CPU with AVX2 for the native library
+
+## Installation
+
+### macOS / Linux
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/smart-plugin-pack/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/install.sh | bash
 ```
 
-**Windows (PowerShell Admin):**
+### Windows (PowerShell)
+
 ```powershell
-irm https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/smart-plugin-pack/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/install.ps1 | iex
 ```
 
-**Hoặc bằng pip:**
+### With pip
+
 ```bash
-pip install smart-plugin-pack
+pip install git+https://github.com/MDC15/agent-smart.git
 smart install
 ```
 
-Sau khi cài, chạy:
+Verify the installation:
+
 ```bash
-smart doctor   # kiểm tra đã nhận vào những app nào
-smart test     # test 5 plugin
+smart --version
+smart doctor   # show which clients are configured
+smart test     # exercise all five plugins
 ```
 
-## Tự nhận vào những app nào?
+### Installing from a fork
 
-Install script tự quét máy và tự ghi config, không ghi đè config cũ, chỉ thêm server `smart`:
+The scripts target `MDC15/agent-smart` by default. Point them at another
+repository with `SMART_REPO`:
 
-| Loại | App được hỗ trợ |
+```bash
+SMART_REPO=your-user/your-repo curl -fsSL \
+  https://raw.githubusercontent.com/your-user/your-repo/main/scripts/install.sh | bash
+```
+
+## Supported clients
+
+The installer adds the `smart` MCP server to the configuration files it finds.
+Existing servers and settings are preserved. If a JSON/JSONC file cannot be
+parsed, the file is left untouched and the installer reports a warning.
+
+| Category | Clients |
 | --- | --- |
-| Coding CLI | Claude Code, Cursor, Windsurf, VS Code Copilot, Continue, Cline, Roo Code, Gemini CLI, Codex, Aider, OpenCode |
-| Desktop App | Claude Desktop, Cursor Desktop, VS Code, Windsurf, ChatGPT Desktop (qua MCP) |
-| Local LLM | Ollama, LM Studio |
-| Python | LangChain, AutoGen, CrewAI — `from smart_plugin import SmartAgent` |
+| Coding CLI / IDE | Claude Code, Cursor, Windsurf, VS Code, Continue, Cline, Gemini CLI, Codex, OpenCode |
+| Desktop apps | Claude Desktop (macOS, Windows, Linux), Cursor Desktop, VS Code, Windsurf |
+| Python | Any project that imports `SmartAgent` directly |
 
-## 5 Plugin
+Run `smart doctor` to see the exact paths checked on your machine.
 
-- `smart_guard` — kiểm tra prompt trước khi gọi LLM
-- `smart_cache` — cache kết quả, hỏi giống nhau trả ngay
-- `smart_chunk` — chia văn bản dài không đứt câu, giữ overlap
-- `smart_vector` — tìm top_k cho RAG, cosine similarity
-- `smart_token` — ước lượng token tiếng Việt + English chính xác
+## Plugins
 
-Quy trình chuẩn: `guard -> cache -> chunk -> vector -> LLM -> lưu cache`
+| Plugin | Purpose |
+| --- | --- |
+| `smart_guard` | Validate and trim prompts before calling an LLM |
+| `smart_cache` | Cache answers and serve repeated prompts instantly |
+| `smart_chunk` | Split long text on sentence boundaries with overlap |
+| `smart_vector` | Rank documents by cosine similarity for RAG |
+| `smart_token` | Estimate tokens for Vietnamese and English text |
 
-## Dev — Đẩy lên GitHub
+Recommended pipeline:
+
+```text
+guard -> cache -> chunk -> vector -> LLM -> save cache
+```
+
+## Usage
+
+### Python library
+
+```python
+from smart_plugin import SmartAgent
+
+agent = SmartAgent()
+
+print(agent.call("smart_token", {"text": "Đây là tiếng Việt có dấu"}))
+print(
+    agent.call(
+        "smart_chunk",
+        {"text": "Câu một. Câu hai. " * 100, "chunk_size": 500},
+    )
+)
+```
+
+### MCP server
 
 ```bash
-git init
-git add .
-git commit -m "feat: smart plugin pack v2.1"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/smart-plugin-pack.git
-git push -u origin main
+smart mcp
+# or
+python -m smart_plugin.mcp_server
 ```
 
-GitHub Actions sẽ tự: build C + ASM, chạy test Python, build wheel, tạo Release.
+### Command line
 
-## Cấu trúc
-
+```text
+smart install     Register the MCP server in supported clients
+smart uninstall   Remove only the smart entry
+smart doctor      Show which clients are configured
+smart test        Run the five built-in plugins
+smart mcp         Start the MCP server over stdio
+smart --version   Print the installed version
 ```
-install.sh / install.ps1      # 1 lệnh cài
-src/smart_plugin/             # code Python + MCP + installer + CLI
-src/c/                        # lib C + ASM nhanh (AVX2, imul, unroll 4x)
-.github/workflows/ci.yml      # CI tự build + test + release
+
+## Uninstallation
+
+```bash
+# Remove the smart entry and keep every other server/config
+curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/uninstall.sh | bash
+
+# Also uninstall the Python package
+curl -fsSL https://raw.githubusercontent.com/MDC15/agent-smart/main/scripts/uninstall.sh | bash -s -- --purge
 ```
 
-## Đổi GitHub username
+On Windows, run `scripts/uninstall.ps1`. Set `$env:SMART_PURGE = "1"` first if
+you also want to remove the package.
 
-Thay `YOUR_GITHUB_USERNAME` trong `README.md`, `install.sh`, `install.ps1`, `pyproject.toml` bằng username thật của bạn rồi push.
+## Development
+
+```bash
+git clone https://github.com/MDC15/agent-smart.git
+cd agent-smart
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+Run the installer from the repository:
+
+```bash
+bash scripts/install.sh        # macOS / Linux
+pwsh scripts/install.ps1       # Windows
+```
+
+Build the optional native library:
+
+```bash
+cd src/c
+nasm -f elf64 smart_asm.asm -o smart_asm.o
+gcc -O2 -Wall -Wextra -fPIC -DSMART_USE_ASM -c smart.c -o smart.o
+ar rcs libsmart.a smart.o smart_asm.o
+```
+
+## CI/CD
+
+The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs
+automatically.
+
+| Event | What happens |
+| --- | --- |
+| Push to `main` or any pull request | Tests Python 3.9 and 3.12 on Ubuntu, macOS and Windows; runs unit and self-tests; validates shell/PowerShell scripts; builds the C/AVX2 library and runs a native smoke test |
+| Push a `v*` tag | Builds `sdist` and `wheel` and creates a GitHub Release |
+
+Publish a release:
+
+```bash
+git tag v2.1.0
+git push origin v2.1.0
+```
+
+## Project structure
+
+```text
+.github/workflows/ci.yml   CI/CD pipeline
+scripts/install.sh         One-command install for macOS/Linux
+scripts/install.ps1        One-command install for Windows
+scripts/uninstall.sh       Uninstall for macOS/Linux
+scripts/uninstall.ps1      Uninstall for Windows
+src/smart_plugin/          Python package, CLI, MCP server and installer
+src/c/                     Optional C and AVX2 assembly library
+tests/                     pytest suite and native smoke test
+```
+
+## License
+
+Released under the [MIT License](LICENSE).

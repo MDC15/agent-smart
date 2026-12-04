@@ -8,19 +8,37 @@ section .text
 smart_strlen_asm:
     test rdi, rdi
     jz .null
+    mov r8, rdi
     vpxor ymm1, ymm1, ymm1
-    xor ecx, ecx
-.loop:
-    vmovdqu ymm0, [rdi + rcx]
+    ; First load is aligned so it can never cross a page boundary.
+    mov rcx, rdi
+    and rcx, -32
+    vmovdqa ymm0, [rcx]
     vpcmpeqb ymm0, ymm0, ymm1
-    vpmovmskb eax, ymm0
-    test eax, eax
+    vpmovmskb edx, ymm0
+    mov ecx, edi
+    and ecx, 31
+    shr edx, cl
+    test edx, edx
+    jnz .first
+    lea rdi, [rdi + 32]
+    and rdi, -32
+.loop:
+    vmovdqa ymm0, [rdi]
+    vpcmpeqb ymm0, ymm0, ymm1
+    vpmovmskb edx, ymm0
+    test edx, edx
     jnz .found
-    add rcx, 32
+    add rdi, 32
     jmp .loop
+.first:
+    bsf rax, rdx
+    vzeroupper
+    ret
 .found:
-    bsf eax, eax
-    add rax, rcx
+    bsf edx, edx
+    lea rax, [rdi + rdx]
+    sub rax, r8
     vzeroupper
     ret
 .null:
